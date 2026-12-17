@@ -1,0 +1,531 @@
+/* ==========================================================================
+   animations.css — sürekli canlılık (nefes, göz kırpma, parıltı), sayfa
+   geçişleri ve her sahnenin kendi koreografisi
+   ========================================================================== */
+
+/* ------------------------------ Sayfa geçişi ----------------------------- */
+
+.page.enter-first { animation: pageFade .9s ease both; }
+.page.enter-fwd { animation: pageInFwd .74s cubic-bezier(.2, .75, .25, 1) both; transform-origin: 0% 50%; }
+.page.enter-back { animation: pageInBack .74s cubic-bezier(.2, .75, .25, 1) both; transform-origin: 100% 50%; }
+.page.leave-fwd { animation: pageOutFwd .6s ease-in both; transform-origin: 0% 50%; pointer-events: none; z-index: 0; }
+.page.leave-back { animation: pageOutBack .6s ease-in both; transform-origin: 100% 50%; pointer-events: none; z-index: 0; }
+.page.is-active { z-index: 1; }
+
+@keyframes pageFade { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes pageInFwd {
+  from { opacity: 0; transform: translateX(7%) rotateY(-16deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pageInBack {
+  from { opacity: 0; transform: translateX(-7%) rotateY(16deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pageOutFwd { to { opacity: 0; transform: translateX(-5%) rotateY(12deg) scale(.97); } }
+@keyframes pageOutBack { to { opacity: 0; transform: translateX(5%) rotateY(-12deg) scale(.97); } }
+
+/* Önce illüstrasyon canlansın, sonra metin yumuşakça yükselsin */
+.page.is-active .stage svg { animation: stageIn .9s cubic-bezier(.2, .75, .25, 1) both; }
+.page.is-active .reveal { animation: fadeUp .9s cubic-bezier(.2, .75, .25, 1) both; animation-delay: calc(.6s + var(--i, 0) * .24s); }
+.page.is-active .kicker { animation: fadeUp .8s ease both .45s; }
+
+@keyframes stageIn { from { opacity: 0; transform: scale(1.045); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* Perde */
+.curtain-half.left { --off: -102%; }
+.curtain-half.right { --off: 102%; }
+.curtain.closing .curtain-half { animation: curtainClose .64s cubic-bezier(.65, 0, .35, 1) forwards; }
+.curtain.open .curtain-half { animation: curtainOpen 1.25s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes curtainClose { from { transform: translateX(var(--off)); } to { transform: translateX(0); } }
+@keyframes curtainOpen { 0%, 12% { transform: translateX(0); } 100% { transform: translateX(var(--off)); } }
+
+@keyframes shimmer { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+
+/* Gece gökyüzü */
+.sky .s-star { animation: skyTwinkle var(--t, 3s) ease-in-out var(--d, 0s) infinite; }
+.sky .s-fly { animation: flyDrift var(--t, 12s) ease-in-out var(--d, 0s) infinite; }
+@keyframes skyTwinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes flyDrift {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: .9; }
+  50% { transform: translate(var(--dx), var(--dy)); opacity: .5; }
+  85% { opacity: .9; }
+  100% { transform: translate(0, 0); opacity: 0; }
+}
+
+/* --------------------------- Sürekli canlılık --------------------------- */
+
+.breathe { animation: breathe 3.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.006, 1.014); } }
+
+.blink { animation: blink 5.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.bekir .blink, .bekir-bas .blink { animation-delay: 1.7s; animation-duration: 4.8s; }
+.bebek .blink { animation-duration: 7s; animation-delay: 2.4s; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+
+.twinkle { animation: twinkle var(--t, 2.6s) ease-in-out var(--d, 0s) infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes twinkle { 0%, 100% { opacity: .35; transform: scale(.72) rotate(0deg); } 50% { opacity: 1; transform: scale(1.08) rotate(12deg); } }
+
+.float { animation: float var(--t, 5s) ease-in-out var(--d, 0s) infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+.spin-slow { animation: spin 50s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.glow-pulse { animation: glowPulse 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes glowPulse { 0%, 100% { opacity: .7; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+
+.pulse { animation: pulse 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+
+.flicker { animation: flicker 2.8s linear infinite; }
+@keyframes flicker {
+  0%, 100% { opacity: .9; } 8% { opacity: .78; } 14% { opacity: .96; } 30% { opacity: .84; }
+  44% { opacity: 1; } 58% { opacity: .8; } 70% { opacity: .94; } 84% { opacity: .82; }
+}
+
+.rock { animation: rock 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes rock { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+
+.sway-slow { animation: sway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+
+.nod { animation: nod 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 90%; }
+@keyframes nod { 0%, 100% { transform: rotate(0deg) translateY(0); } 20% { transform: rotate(-2deg) translateY(3px); } 40% { transform: rotate(1deg) translateY(-1px); } 60% { transform: rotate(-2deg) translateY(3px); } 80% { transform: rotate(0) translateY(0); } }
+
+.bebek { animation: babyWiggle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes babyWiggle { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-2.4deg); } }
+
+.face-b { opacity: 0; }
+
+/* Kol animasyonları: omuz menteşesi (yerel koordinat) */
+.abi .kol-anim { transform-box: view-box; transform-origin: -27px -132px; }
+.bekir .kol-anim { transform-box: view-box; transform-origin: -20px -98px; }
+
+/* ================================ Sahne 1 ================================ */
+
+.s1-rays { animation: spin 70s linear infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+.s1-book { animation: float 6s ease-in-out infinite; }
+.s1-rise { opacity: 0; animation: rise 3.8s ease-out var(--d, 0s) infinite; }
+@keyframes rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x, 0), -170px) scale(1.2); }
+}
+.s1-pop { animation: popUp .9s cubic-bezier(.34, 1.56, .64, 1) both; animation-delay: calc(.35s + var(--d, 0s)); transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes popUp { from { opacity: 0; transform: translateY(26px) scale(.4); } to { opacity: 1; transform: none; } }
+.wave-r .abi-kol-sag .kol-anim { animation: wave 1.1s ease-in-out infinite; }
+@keyframes wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-22deg); } }
+.cheer .kol-anim { animation: cheer .9s ease-in-out infinite; }
+.cheer .bekir-kol-sag .kol-anim { animation-delay: -.45s; }
+@keyframes cheer { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(14deg); } }
+.s1-ribbon { animation: float 5s ease-in-out -1s infinite; }
+
+/* ================================ Sahne 2 ================================ */
+
+.s2-crown { animation: crownBob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes crownBob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-8px) rotate(3deg); } }
+.s2-sweat { animation: sweat 2.6s ease-in infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes sweat { 0%, 30% { transform: translateY(-4px); opacity: 0; } 45% { opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+.s2-note { animation: noteWiggle 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes noteWiggle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-4deg) translateY(-3px); } }
+
+.strike.struck { animation: strikeDraw .6s cubic-bezier(.5, 0, .3, 1) forwards; }
+@keyframes strikeDraw { from { background-size: 0% .62em; } to { background-size: 100% .62em; } }
+.strike.struck ~ .handnote { animation: noteIn .8s cubic-bezier(.34, 1.7, .5, 1) .55s both; }
+@keyframes noteIn {
+  0% { opacity: 0; transform: translateY(14px) rotate(4deg) scale(.7); }
+  60% { opacity: 1; transform: translateY(-6px) rotate(-4deg) scale(1.06); }
+  80% { transform: translateY(2px) rotate(-1deg); }
+  100% { opacity: 1; transform: rotate(-2deg); }
+}
+
+/* ================================ Sahne 3 ================================ */
+
+.s3-dream { animation: s3Dream 3.4s cubic-bezier(.45, 0, .3, 1) .3s both; transform-box: fill-box; transform-origin: 50% 50%; }
+.s3-storm { animation: s3Storm 3.4s cubic-bezier(.45, 0, .3, 1) .3s both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s3Dream {
+  0% { transform: translate(-30px, -110px); }
+  20% { transform: translate(-22px, -90px) rotate(-3deg); }
+  46% { transform: translate(6px, 0) rotate(2deg); }
+  52% { transform: translate(-12px, -4px) scale(.92, 1.06); }
+  60% { transform: translate(0, 0) scale(1); opacity: 1; }
+  72% { transform: translate(30px, 10px) scale(.5); opacity: 0; }
+  100% { transform: translate(30px, 10px) scale(.5); opacity: 0; }
+}
+@keyframes s3Storm {
+  0% { transform: translate(60px, 120px); }
+  20% { transform: translate(40px, 96px) rotate(3deg); }
+  46% { transform: translate(-6px, 0) rotate(-2deg); }
+  52% { transform: translate(12px, 4px) scale(.92, 1.06); }
+  60% { transform: translate(0, 0) scale(1); opacity: 1; }
+  72% { transform: translate(-40px, -6px) scale(.5); opacity: 0; }
+  100% { transform: translate(-40px, -6px) scale(.5); opacity: 0; }
+}
+.s3-bonk { animation: s3Bonk 3.4s ease .3s both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s3Bonk {
+  0%, 46% { opacity: 0; transform: scale(.2) rotate(0); }
+  52% { opacity: 1; transform: scale(1.15) rotate(10deg); }
+  62% { opacity: 1; transform: scale(1) rotate(0); }
+  70%, 100% { opacity: 0; transform: scale(.6); }
+}
+.s3-merged { animation: s3Merge 3.4s cubic-bezier(.34, 1.4, .5, 1) .3s both; transform-box: fill-box; transform-origin: 50% 60%; }
+@keyframes s3Merge {
+  0%, 62% { opacity: 0; transform: scale(.2); }
+  76% { opacity: 1; transform: scale(1.12); }
+  86% { transform: scale(.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.s3-sum { animation: fadeUp .8s ease 3.3s both; }
+.flicker-bolt { animation: bolt 1.6s steps(1) infinite; }
+@keyframes bolt { 0%, 100% { opacity: 1; } 20% { opacity: .2; } 26% { opacity: 1; } 60% { opacity: .4; } 64% { opacity: 1; } }
+
+.s3-spot { animation: s3Spot 1s ease 1.5s both; }
+@keyframes s3Spot { from { opacity: 0; } to { opacity: .95; } }
+.s3-paper { animation: s3Unroll 1.1s cubic-bezier(.5, 0, .2, 1) .5s both; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes s3Unroll { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.s3-roller { animation: s3Roll 1.1s cubic-bezier(.5, 0, .2, 1) .5s both; }
+@keyframes s3Roll { from { transform: translateY(-298px); } to { transform: none; } }
+.s3-name { animation: s3Name .9s cubic-bezier(.34, 1.6, .5, 1) 1.6s both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s3Name { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.s3-burst { animation: fadeIn .6s ease 1.9s both; }
+
+/* ================================ Sahne 4 ================================ */
+
+.s4-calm { animation: fadeOut .18s ease .55s forwards; }
+.s4-amazed { opacity: 0; animation: fadeIn .18s ease .55s forwards; }
+@keyframes fadeOut { to { opacity: 0; } }
+.s4-amazed .goz-bak { animation: eyesGrow .6s cubic-bezier(.34, 1.8, .5, 1) .6s both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes eyesGrow { from { transform: scale(.7); } to { transform: scale(1.38); } }
+.s4-heart-eyes { opacity: 0; animation: fadeIn .4s ease .95s forwards; }
+
+.s4-tongue { transform-box: view-box; transform-origin: 0 0; animation: s4Tongue 1.1s cubic-bezier(.55, 0, .85, .35) 1.15s both; }
+.s4-tip { transform-box: view-box; transform-origin: 0 284px; animation: s4Tip 1.1s cubic-bezier(.55, 0, .85, .35) 1.15s both; }
+@keyframes s4Tongue {
+  0% { transform: scaleY(0); }
+  55% { transform: scaleY(1.03); animation-timing-function: ease-out; }
+  68% { transform: scaleY(.94); animation-timing-function: ease-in-out; }
+  82% { transform: scaleY(1.015); }
+  100% { transform: scaleY(1); }
+}
+@keyframes s4Tip {
+  0% { opacity: 0; transform: translateY(-284px); }
+  3% { opacity: 1; }
+  55% { opacity: 1; transform: translateY(8.5px) scale(1.35, .62); animation-timing-function: ease-out; }
+  68% { transform: translateY(-17px) scale(.9, 1.12); animation-timing-function: ease-in-out; }
+  82% { transform: translateY(4.3px) scale(1.06, .95); }
+  100% { opacity: 1; transform: none; }
+}
+.s4-impact { opacity: 0; animation: s4Impact .9s ease-out 1.75s both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s4Impact { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+.s4-boing { opacity: 0; animation: s4Boing .9s cubic-bezier(.34, 1.8, .5, 1) 1.72s forwards, bob 2.4s ease-in-out 2.8s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s4Boing { 0% { opacity: 0; transform: scale(.1) rotate(-20deg); } 60% { opacity: 1; transform: scale(1.25) rotate(6deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes bob { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-6px) rotate(-2deg); } }
+.s4-giggle { opacity: 0; animation: giggle 2.6s ease-out 2.4s infinite; }
+@keyframes giggle { 0% { opacity: 0; transform: translateY(8px); } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px); } }
+.s4-flame { animation: flame .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes flame { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(.9, 1.1) rotate(2deg); } }
+
+/* ================================ Sahne 5 ================================ */
+
+.medal .m-glow { opacity: 0; transition: opacity .45s ease; }
+.medal.lit .m-glow { opacity: 1; }
+.medal .m-face { transform-box: fill-box; transform-origin: 50% 50%; }
+.medal.lit .m-face { animation: medalPop .7s cubic-bezier(.34, 1.8, .5, 1); }
+@keyframes medalPop { 0% { transform: scale(1); } 45% { transform: scale(1.22) rotate(-6deg); } 100% { transform: scale(1); } }
+.medal .wink-closed { opacity: 0; }
+.medal-rose.lit .wink-open { animation: winkOpen 1s steps(1) .25s; }
+.medal-rose.lit .wink-closed { animation: winkClosed 1s steps(1) .25s; }
+@keyframes winkOpen { 0% { opacity: 0; } 55% { opacity: 1; } }
+@keyframes winkClosed { 0% { opacity: 1; } 55% { opacity: 0; } }
+.hop { animation: hop 1.1s cubic-bezier(.3, 0, .3, 1) infinite; }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+.bounce-text { animation: hop 1.1s cubic-bezier(.3, 0, .3, 1) -.15s infinite; }
+.scene-5 .bekir .bekir-kol-sag .kol-anim { animation: cheer .55s ease-in-out infinite; }
+
+/* ================================ Sahne 6 ================================ */
+/* 10 sn'lik tek zaman çizelgesi: 0–4 bekle · 4–24 ileri · 24–40 tabelada kolaçan
+   · 40–46 U dönüşü · 46–64 "ışık hızıyla" geri · 64–92 abi ??! · 94–98 yeniden sağa dön */
+
+.drift { animation: drift 40s linear var(--d, 0s) infinite; }
+@keyframes drift { from { transform: translateX(-120px); } to { transform: translateX(260px); } }
+
+.s6-ride { animation: s6Ride 10s infinite; }
+@keyframes s6Ride {
+  0%, 4% { transform: translateX(110px); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  24%, 46% { transform: translateX(420px); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+  64%, 100% { transform: translateX(110px); }
+}
+.s6-ride .bisiklet-teker { transform-box: fill-box; transform-origin: 50% 50%; animation: s6Wheel 10s infinite; }
+@keyframes s6Wheel {
+  0%, 4% { transform: rotate(0deg); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
+  24%, 46% { transform: rotate(1080deg); animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+  64%, 100% { transform: rotate(2160deg); }
+}
+.s6-flip { animation: s6Flip 10s infinite; }
+@keyframes s6Flip {
+  0%, 40% { transform: scaleX(1); }
+  43%, 94% { transform: scaleX(-1); }
+  97%, 100% { transform: scaleX(1); }
+}
+.s6-hop { animation: s6Hop 10s infinite; }
+@keyframes s6Hop {
+  0%, 40%, 43.5%, 94%, 97%, 100% { transform: translateY(0); }
+  41.6% { transform: translateY(-20px); }
+  95.5% { transform: translateY(-10px); }
+}
+.s6-ride .goz-bak { animation: s6Look 10s infinite; }
+@keyframes s6Look {
+  0%, 26%, 40%, 100% { transform: translateX(0); }
+  28%, 30% { transform: translateX(-3.4px); }
+  32%, 34% { transform: translateX(3.4px); }
+  36%, 38% { transform: translateX(-3.4px); }
+}
+.s6-ride .head-tilt { transform-box: fill-box; transform-origin: 50% 100%; animation: s6Tilt 10s infinite; }
+@keyframes s6Tilt {
+  0%, 26%, 40%, 100% { transform: rotate(0); }
+  29% { transform: rotate(-8deg); }
+  33% { transform: rotate(7deg); }
+  37% { transform: rotate(-6deg); }
+}
+.s6-ride .face-a { animation: s6FaceA 10s steps(1) infinite; }
+.s6-ride .face-b { animation: s6FaceB 10s steps(1) infinite; }
+@keyframes s6FaceA { 0% { opacity: 1; } 44% { opacity: 0; } 96% { opacity: 1; } }
+@keyframes s6FaceB { 0% { opacity: 0; } 44% { opacity: 1; } 96% { opacity: 0; } }
+.s6-speed { opacity: 0; animation: s6Speed 10s infinite; }
+@keyframes s6Speed { 0%, 45% { opacity: 0; } 47%, 63% { opacity: 1; } 67%, 100% { opacity: 0; } }
+.s6-dust { opacity: 0; animation: s6Dust 10s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s6Dust { 0%, 21% { opacity: 0; transform: scale(.4); } 24% { opacity: 1; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(1.5) translateX(-10px); } }
+.s6-think { opacity: 0; animation: s6Think 10s infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes s6Think { 0%, 26% { opacity: 0; transform: scale(.6); } 28%, 39% { opacity: 1; transform: scale(1); } 41%, 100% { opacity: 0; transform: scale(.8); } }
+.s6-label { opacity: 0; animation: s6Label 10s infinite; }
+@keyframes s6Label { 0%, 46% { opacity: 0; transform: translateY(8px); } 49%, 66% { opacity: 1; transform: none; } 70%, 100% { opacity: 0; } }
+.s6-abi .kol-anim { animation: s6Arms 10s infinite; }
+@keyframes s6Arms {
+  0%, 63% { transform: rotate(0); }
+  66%, 70%, 74%, 78%, 82%, 86% { transform: rotate(128deg); }
+  68%, 72%, 76%, 80%, 84% { transform: rotate(112deg); }
+  90%, 100% { transform: rotate(0); }
+}
+.s6-abi .face-a { animation: s6AbiA 10s steps(1) infinite; }
+.s6-abi .face-b { animation: s6AbiB 10s steps(1) infinite; }
+@keyframes s6AbiA { 0% { opacity: 1; } 64% { opacity: 0; } 90% { opacity: 1; } }
+@keyframes s6AbiB { 0% { opacity: 0; } 64% { opacity: 1; } 90% { opacity: 0; } }
+.s6-huh { opacity: 0; animation: s6Huh 10s infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes s6Huh {
+  0%, 64% { opacity: 0; transform: scale(.3); }
+  67% { opacity: 1; transform: scale(1.15) rotate(-4deg); }
+  70%, 88% { opacity: 1; transform: scale(1) rotate(0); }
+  91%, 100% { opacity: 0; transform: scale(.8); }
+}
+
+/* ================================ Sahne 7 ================================ */
+/* 6 sn döngü: kol kalkar → PAF! → abi sarsılır → yıllar uçuşur */
+
+.s7-kavuk { animation: s7Kavuk .9s cubic-bezier(.3, 1.5, .5, 1) .4s both; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes s7Kavuk {
+  0% { opacity: 0; transform: translateY(-150px) rotate(-20deg); }
+  40% { opacity: 1; }
+  70% { transform: translateY(0) scale(1.12, .86); }
+  100% { opacity: 1; transform: none; }
+}
+.s7-osm { animation: fadeUp .6s ease 1.2s both; }
+.s7-bekir .bekir-kol-sag .kol-anim { animation: s7Arm 6s 1s infinite both; }
+@keyframes s7Arm {
+  0% { transform: rotate(0); }
+  12%, 20% { transform: rotate(146deg); animation-timing-function: cubic-bezier(.7, 0, 1, .6); }
+  24%, 34% { transform: rotate(64deg); }
+  50%, 100% { transform: rotate(0); }
+}
+.s7-paf { opacity: 0; animation: s7Paf 6s 1s infinite both; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s7Paf {
+  0%, 23.5% { opacity: 0; transform: scale(.2) rotate(-12deg); }
+  26% { opacity: 1; transform: scale(1.18) rotate(6deg); }
+  30%, 40% { opacity: 1; transform: scale(1) rotate(0); }
+  46%, 100% { opacity: 0; transform: scale(.7); }
+}
+.s7-abi .head-tilt { transform-box: fill-box; transform-origin: 50% 100%; animation: s7Knock 6s 1s infinite both; }
+@keyframes s7Knock {
+  0%, 24% { transform: rotate(0); }
+  26% { transform: rotate(16deg) translateX(6px); }
+  32% { transform: rotate(9deg); }
+  38% { transform: rotate(13deg); }
+  56%, 100% { transform: rotate(0); }
+}
+.s7-mark { opacity: 0; animation: s7Mark 6s 1s infinite both; }
+@keyframes s7Mark { 0%, 24% { opacity: 0; } 27%, 70% { opacity: 1; } 85%, 100% { opacity: 0; } }
+.s7-dizzy { opacity: 0; animation: s7Dizzy 6s 1s infinite both; }
+@keyframes s7Dizzy {
+  0%, 26% { opacity: 0; transform: rotate(0); }
+  30% { opacity: 1; }
+  60% { opacity: 1; transform: rotate(540deg); }
+  66%, 100% { opacity: 0; transform: rotate(640deg); }
+}
+.s7-dizzy { transform-box: fill-box; transform-origin: 50% 50%; }
+.s7-fly { opacity: 0; animation: s7Fly 6s 1s infinite both; animation-delay: calc(1s + var(--d, 0s)); }
+@keyframes s7Fly {
+  0%, 24% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  27% { opacity: 1; }
+  48% { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); animation-timing-function: ease-in; }
+  62%, 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 60px)) rotate(var(--r)) scale(.9); }
+}
+
+/* ================================ Sahne 8 ================================ */
+/* 3.6 sn tek seferlik koreografi (0.4 sn gecikme): iç → parla → fırla → ELİM SENDE! */
+
+.s8-abi .abi-kol-sag .kol-anim { animation: s8Arm 3.6s .4s both; }
+@keyframes s8Arm {
+  0%, 8% { transform: rotate(0); }
+  30%, 50% { transform: rotate(155deg); }
+  62%, 76% { transform: rotate(0); }
+  84%, 100% { transform: rotate(32deg); }
+}
+.s8-abi .head-tilt { transform-box: fill-box; transform-origin: 50% 100%; animation: s8Head 3.6s .4s both; }
+@keyframes s8Head { 0%, 26% { transform: rotate(0); } 32%, 48% { transform: rotate(-12deg); } 56%, 100% { transform: rotate(0); } }
+.s8-stream { opacity: 0; animation: s8Stream 3.6s .4s both; stroke-dashoffset: 0; }
+@keyframes s8Stream { 0%, 30% { opacity: 0; } 33%, 48% { opacity: 1; stroke-dashoffset: -30; } 52%, 100% { opacity: 0; } }
+.s8-gulp { opacity: 0; animation: s8Gulp 3.6s .4s both; }
+@keyframes s8Gulp { 0%, 32% { opacity: 0; transform: translateY(6px); } 36%, 50% { opacity: 1; transform: none; } 56%, 100% { opacity: 0; } }
+.s8-bubbles { animation: s8Bubble 1.4s ease-in infinite; }
+@keyframes s8Bubble { from { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+.s8-potion-glow { opacity: .35; animation: s8Glow 3.6s .4s both, glowPulse 1.2s ease-in-out 4s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s8Glow { 0%, 48% { opacity: .35; transform: scale(.8); } 54% { opacity: 1; transform: scale(1.6); } 64%, 100% { opacity: .9; transform: scale(1.1); } }
+.s8-rings { opacity: 0; animation: s8Rings 3.6s .4s both; }
+@keyframes s8Rings { 0%, 54% { opacity: 0; } 58%, 86% { opacity: 1; } 96%, 100% { opacity: 0; } }
+.s8-ring { transform-box: fill-box; transform-origin: 50% 50%; animation: s8Ring .5s linear infinite; }
+.s8-ring.r2 { animation-direction: reverse; animation-duration: .4s; }
+@keyframes s8Ring { 0% { transform: scale(.96) rotate(0); } 50% { transform: scale(1.04) rotate(4deg); } 100% { transform: scale(.96) rotate(0); } }
+.s8-sparks { opacity: 0; animation: s8Rings 3.6s .4s both; }
+.s8-label { animation: s8Label 3.6s .4s both; }
+@keyframes s8Label { 0%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
+
+.s8-dash { animation: s8Dash 3.6s .4s both; }
+@keyframes s8Dash {
+  0%, 76% { transform: translateX(0); animation-timing-function: cubic-bezier(.7, 0, .3, 1); }
+  84%, 100% { transform: translateX(352px); }
+}
+.s8-lean { transform-box: fill-box; transform-origin: 50% 100%; animation: s8Lean 3.6s .4s both; }
+@keyframes s8Lean { 0%, 74% { transform: rotate(0); } 78%, 84% { transform: rotate(14deg); } 90%, 100% { transform: rotate(0); } }
+.s8-lines { opacity: 0; animation: s8Lines 3.6s .4s both; }
+@keyframes s8Lines { 0%, 76% { opacity: 0; transform: translateX(40px); } 80% { opacity: 1; } 90% { opacity: 1; transform: translateX(-40px); } 98%, 100% { opacity: 0; } }
+.s8-ghost { opacity: 0; }
+.s8-ghost.g1 { animation: s8Ghost1 3.6s .4s both; }
+.s8-ghost.g2 { animation: s8Ghost2 3.6s .4s both; }
+@keyframes s8Ghost1 { 0%, 77% { opacity: 0; transform: translateX(0); animation-timing-function: cubic-bezier(.7, 0, .3, 1); } 79% { opacity: 1; } 86% { opacity: 1; transform: translateX(240px); } 94%, 100% { opacity: 0; transform: translateX(260px); } }
+@keyframes s8Ghost2 { 0%, 78% { opacity: 0; transform: translateX(0); animation-timing-function: cubic-bezier(.7, 0, .3, 1); } 80% { opacity: 1; } 87% { opacity: 1; transform: translateX(130px); } 94%, 100% { opacity: 0; transform: translateX(150px); } }
+
+.s8-tag { opacity: 0; animation: s8Tag .7s cubic-bezier(.34, 1.8, .5, 1) 3.42s both; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes s8Tag { from { opacity: 0; transform: scale(.2) rotate(-10deg); } to { opacity: 1; transform: none; } }
+.s8-kid { animation: s8Jump .6s cubic-bezier(.3, 0, .3, 1) 3.42s both; }
+@keyframes s8Jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-26px); } }
+.s8-kid .face-a { animation: fadeOut .01s linear 3.42s forwards; }
+.s8-kid .face-b { animation: fadeIn .01s linear 3.42s forwards; }
+.s8-hile { opacity: 0; animation: fadeUp .5s ease 4s both, noteWiggle 2.4s ease-in-out 4.6s infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* ================================ Sahne 9 ================================ */
+
+.win { animation: winGlow 4s ease-in-out var(--d, 0s) infinite; }
+@keyframes winGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.s9-line { animation: dashFlow 3s linear infinite; }
+@keyframes dashFlow { to { stroke-dashoffset: -56; } }
+.s9-pulse { animation: s9Pulse 3.2s ease-in-out infinite; filter: drop-shadow(0 0 6px #F2B749); }
+@keyframes s9Pulse {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.s9-node { transform-box: fill-box; transform-origin: 50% 50%; animation: s9Node 3.2s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes s9Node { 0%, 100% { transform: scale(.7); opacity: .55; } 20% { transform: scale(1.35); opacity: 1; } 45% { transform: scale(.9); opacity: .8; } }
+
+.s9-shadow { animation: s9Shadow 8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes s9Shadow {
+  0% { transform: translate(40px, 6px) scale(.8); opacity: .55; }
+  25% { transform: translate(-10px, 0) scale(1.05); opacity: .95; }
+  32% { transform: translate(-16px, 0) scale(1.08); opacity: .95; }
+  42% { transform: translate(120px, -20px) scale(.55); opacity: .25; }
+  70% { transform: translate(150px, -30px) scale(.45); opacity: .1; }
+  100% { transform: translate(40px, 6px) scale(.8); opacity: .55; }
+}
+.s9-shield { animation: s9Shield 8s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 50%; }
+@keyframes s9Shield {
+  0%, 26% { transform: scaleX(.9); opacity: .75; }
+  33% { transform: scaleX(1.35); opacity: 1; }
+  44% { transform: scaleX(1); opacity: .9; }
+  100% { transform: scaleX(.9); opacity: .75; }
+}
+.s9-wave { opacity: 0; animation: s9Wave 8s ease-out infinite; }
+.s9-wave.w2 { animation-delay: .25s; }
+@keyframes s9Wave {
+  0%, 31% { opacity: 0; transform: translateX(0) scaleY(1); }
+  33% { opacity: .95; }
+  48% { opacity: 0; transform: translateX(110px) scaleY(1.2); }
+  100% { opacity: 0; }
+}
+.s9-fly { animation: s9Fly 7s ease-in-out var(--d, 0s) infinite; }
+@keyframes s9Fly {
+  0%, 100% { transform: translate(0, 0); opacity: .2; filter: drop-shadow(0 0 4px #F2B749); }
+  50% { transform: translate(var(--x, 0), -40px); opacity: 1; filter: drop-shadow(0 0 8px #F2B749); }
+}
+
+/* ================================ Sahne 10 =============================== */
+
+.s10-swing { animation: swing 3.6s ease-in-out infinite; transform-box: view-box; transform-origin: 214px 260px; }
+@keyframes swing { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.s10-fly { animation: s10Fly var(--t, 8s) ease-in-out var(--d, 0s) infinite; }
+@keyframes s10Fly {
+  0%, 100% { transform: translate(0, 0) scale(.7); opacity: .3; }
+  30% { opacity: 1; }
+  50% { transform: translate(var(--x), var(--y)) scale(1.1); opacity: .9; }
+  75% { opacity: .5; }
+}
+.s10-shoot { opacity: 0; animation: shoot 9s ease-in 2s infinite; }
+@keyframes shoot {
+  0%, 86% { opacity: 0; transform: translate(760px, 20px); }
+  88% { opacity: 1; }
+  96% { opacity: 0; transform: translate(460px, 140px); }
+  100% { opacity: 0; transform: translate(460px, 140px); }
+}
+.s10-heart { opacity: 0; animation: heartFloat 5s ease-in-out 1.6s infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes heartFloat {
+  0% { opacity: 0; transform: translateY(20px) scale(.5); }
+  25% { opacity: 1; transform: translateY(0) scale(1.1); }
+  35% { transform: scale(.95); }
+  45% { transform: scale(1.08); }
+  80% { opacity: 1; transform: translateY(-12px) scale(1); }
+  100% { opacity: 0; transform: translateY(-30px) scale(.9); }
+}
+.s10-run.r1, .s10-run.r2 { animation: runA 8s ease-in-out infinite; }
+.s10-run.r2 { animation-delay: -.55s; }
+.s10-run.r3 { animation: runB 6.4s ease-in-out -1s infinite; }
+@keyframes runA { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-190px); } }
+@keyframes runB { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(170px); } }
+.s10-run.r1 .s10-flip, .s10-run.r2 .s10-flip { animation: flipA 8s infinite; }
+.s10-run.r2 .s10-flip { animation-delay: -.55s; }
+.s10-run.r3 .s10-flip { animation: flipB 6.4s -1s infinite; }
+@keyframes flipA { 0%, 2% { transform: scaleX(1); } 4%, 50% { transform: scaleX(-1); } 54%, 100% { transform: scaleX(1); } }
+@keyframes flipB { 0%, 2% { transform: scaleX(-1); } 4%, 50% { transform: scaleX(1); } 54%, 100% { transform: scaleX(-1); } }
+.s10-run .hop { animation-duration: .5s; }
+.s10-tag { opacity: 0; animation: s10Tag 8s ease-in-out 1s infinite; }
+@keyframes s10Tag { 0%, 40% { opacity: 0; transform: translateY(6px); } 46%, 58% { opacity: 1; transform: none; } 64%, 100% { opacity: 0; } }
+.s10-new { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+.s10-lit .s10-new { animation: newStar .8s cubic-bezier(.34, 1.8, .5, 1) both, twinkle 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .09s), calc(1s + var(--i) * .09s); filter: drop-shadow(0 0 6px #F2B749); }
+@keyframes newStar { from { opacity: 0; transform: scale(0) rotate(-90deg); } to { opacity: 1; transform: scale(1); } }
+.s10-lit .fener-isigi { animation: lampBoost 1.6s ease-out both; }
+@keyframes lampBoost { 0% { opacity: 1; } 30% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 1; filter: none; } }
+
+/* ------------------------- Hareket azaltma tercihi ------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sky .s-fly, .s1-rise, .s10-shoot, .s4-giggle, .s6-think, .s6-label, .s6-huh, .s7-paf, .s7-fly, .s7-dizzy, .s7-mark,
+  .s9-wave, .s10-tag, .s8-gulp, .s8-stream, .s8-ghost, .s8-lines, .s3-bonk { animation: none !important; opacity: 0 !important; }
+  .handnote { opacity: 1; }
+}
